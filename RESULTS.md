@@ -13,7 +13,7 @@ What training does for a small model writing AIL, before and after, on the same 
 | ~1.5B, PC run 1, 8-bit | **44.8%** |
 | ~7B, PC run 1 (QLoRA rank 32, step 800), 4-bit | **51.7%** |
 | ~7B, PC run 1, final weights (step 1968), 4-bit | **52.4%** |
-| ~7B, PC run 3, final weights (step 1488), 4-bit | *Mac reference pending* |
+| ~7B, PC run 3, final weights (step 1488), 4-bit | *not scored on the Mac yet* (PC server path: 50.5%) |
 
 Training took the small model from about one task in nine to almost one in two, and the compile rate from 18% to 73%.
 The ~7B reaches one in two at 4 bits and is the first model to port Python programs at a useful rate (33%). Given up
@@ -417,6 +417,9 @@ the other server-path rows were not re-scored. Compare server-path rows with eac
 | ~7B run 1 final | 52.4 | *pending* | *pending* |
 | ~7B run 3 final | *pending* | *pending* | *pending* |
 
+The Mac scoring was paused by Kaleb on 2026-11-25 and has not resumed; how to fill these rows is item 1 of
+[docs/NEXT.md](docs/NEXT.md).
+
 Run on the PC 2026-11-25. Results (summaries, every answer and revision, the failure digest) are on the share in
 `ail-train/pc-evals/run3/`; the merged model, its GGUF and the adapter in `ail-train/pc-run3-7b-final/`.
 
@@ -454,7 +457,7 @@ spec and both programs: [results/agent-app/2026-11-25-ledger/](results/agent-app
 ## Reproducing a row
 
 ```
-ARM=A0 tools/eval_quick.sh                                    # base, one-line prompt
+ARM=A0 tools/eval_quick.sh                                    # base, one-line prompt  (setup: docs/SETUP.md)
 ARM=C tools/eval_quick.sh                                     # base + the newest Mac adapter
 MODEL_DIR=/Volumes/ailshare/ail-train/RUN/mlx-4bit ARM=M tools/eval_quick.sh   # a PC model, read from the share
 ```

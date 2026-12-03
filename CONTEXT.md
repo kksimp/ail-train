@@ -1,6 +1,7 @@
 # Context for ail-train
 
-Everything a new project or agent needs that is not in [PLAN.md](PLAN.md). Facts as of 2026-11-20.
+Everything a new project or agent needs that is not in [PLAN.md](PLAN.md). Written 2026-11-20; machines and rules
+updated 2026-12-03. Setup details: [docs/SETUP.md](docs/SETUP.md); current state: [README.md](README.md).
 
 ## People and roles
 
@@ -56,19 +57,23 @@ baseline behaviour this project should beat, at a fraction of the size. The Pyth
 
 ## Machines
 
-| Machine | Use | Notes |
-|---|---|---|
-| Mac (M2 MacBook Pro, 8 GB, Apple Silicon) | MLX inference and the deployed model (training moved to the PC, D14); `ail check` for data validation | Repos under `/Users/macintosh/Documents/Projects/` (ail is there). Work dir for this project: `~/ail-train-work/` (durable, not /tmp). `/Volumes/mac.apk` is a slow USB stick: never use it. bash 3.2, no `date +%s.%N`. |
-| Windows PC (RTX 3070, 8 GB VRAM) | all training from 2026-11-22 (D14), inside WSL2 Ubuntu | `tools\pc\run.ps1` from the Windows checkout copies the repo to `~/ail-train-work/ail-train` in WSL and runs `tools/pc/run.sh` there; work dir `~/ail-train-work/` in WSL. Claude is being installed there. |
-| ail-linux (192.168.4.145) | optional cross-host `ail check` | VM on Kaleb's TrueNAS box, user kaleb, key `~/.ssh/ail_lanes`; shares the host with ail-win, so run jobs there serially |
-| ail-win (192.168.4.148) | optional | PowerShell 5.1 |
+| Machine | Use |
+|---|---|
+| Windows PC (RTX 3070, 8 GB VRAM) | all training since 2026-11-22 (D14), inside WSL2 Ubuntu; fast evals through a llama.cpp server |
+| Mac (M2, 8 GB) | reference scores with MLX, `ail check` for new data, the deployed model |
+| ail-linux, ail-win VMs | optional cross-host `ail check` (on Kaleb's home server; run jobs there one at a time) |
 
-Mac limits (Kaleb): AIL work max 6 GB of the 8 GB; start a heavy job only while load < 8, one heavy job at a time,
-back off past ~12 or when disk < 20 GB. The AIL project gates on this Mac too: never train while a gate runs.
+Paths, the shared drive and first-time setup: [docs/SETUP.md](docs/SETUP.md).
+
+Mac limits (Kaleb): AIL work max 6 GB of the 8 GB; at least 10 GB of disk free (lowered from 20 on 2026-12-01); one
+heavy job at a time; never while the AIL project's gate runs on the Mac. Timed numbers only from a quiet Mac with the
+model on the internal disk, two runs each (2026-12-02).
 
 ## Rules that carry over
 
-- All builds, tests and training on Kaleb's machines, never in a cloud container. No paid API or paid service.
+- All builds, tests and training on Kaleb's machines, never in a cloud container (restated 2026-12-01). No paid API or
+  paid service without Kaleb's OK (the one exception so far: the 2026-11-25 agent-app test).
+- At most 5 parallel agent lanes (2026-11-30).
 - No AI model name or model identifier in any committed file (base model id goes in untracked `config.local`).
 - Anything Kaleb runs by hand must be one self-setting-up script: `run.sh` (macOS/Linux) or `run.ps1` (Windows),
   pasted from the repo root.

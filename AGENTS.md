@@ -1,7 +1,7 @@
 # AGENTS.md
 
-ail-train teaches small local models AIL (LoRA on the PC's RTX 3070, deployed with MLX on the Mac). Read [PLAN.md](PLAN.md) for goals, decisions and
-milestones, and [CONTEXT.md](CONTEXT.md) for AIL, machines and rules. Licence: AGPL-3.0.
+ail-train teaches small local models AIL (LoRA on the PC's RTX 3070, deployed with MLX on the Mac). Start at [README.md](README.md) (status and a map of
+the docs); [docs/NEXT.md](docs/NEXT.md) lists the open work, [PLAN.md](PLAN.md) the decisions and [CONTEXT.md](CONTEXT.md) AIL and the rules. Licence: AGPL-3.0.
 
 - Builds, data checks and training run only on Kaleb's machines: training on the Windows PC (RTX 3070, inside WSL2,
   `tools/pc/`, D14), MLX conversion and the deployed model on the Mac, `ail check` also on the ail-linux and ail-win

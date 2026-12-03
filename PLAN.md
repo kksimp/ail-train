@@ -1,6 +1,7 @@
 # ail-train plan: teach a small local model AIL
 
-Written 2026-11-20. This file is self-contained: a new project or agent should be able to start from it plus
+Written 2026-11-20; milestone log to 2026-11-25. Current state: [README.md](README.md); open items:
+[docs/NEXT.md](docs/NEXT.md). This file is self-contained: a new project or agent should be able to start from it plus
 [CONTEXT.md](CONTEXT.md) without the old AIL project's history. Decisions marked **(Kaleb)** were made by the
 designer and are not reopened without him.
 
@@ -42,7 +43,7 @@ adapter is wanted at all (licence, section 4), whether the eval report goes on t
 ## 3. Hardware budget
 
 - **Mac** (M2 MacBook Pro, 8 GB unified memory). Hard cap for this work: 6 GB. Start a heavy job only while load
-  average < 8, one heavy job at a time, back off past ~12 or when free disk < 20 GB. MLX runs only here.
+  average < 8, one heavy job at a time, back off past ~12 or when free disk < 10 GB (lowered from 20 on 2026-12-01). MLX runs only here.
 - 1.5B at 4 bits: ~1 GB weights; LoRA rank 16 plus optimizer state is small; with batch 1, sequence 2048 and
   gradient checkpointing the expected peak is 3-4 GB. Measure it in the preflight; abort above 6 GB or on swap.
 - ~3B at 4 bits: ~2 GB weights, expected peak 5-6 GB at sequence 1024. Only after D1's first result.
@@ -269,6 +270,10 @@ AGENTS.md, CLAUDE.md     rules for AI agents working here (CLAUDE.md imports AGE
 LICENSE                  AGPL-3.0
 PLAN.md                  this plan
 CONTEXT.md               everything a new project needs to know about AIL, the machines and the rules
+RESULTS.md               every score
+docs/                    SETUP.md, HOWTO.md, LESSONS.md, NEXT.md
+results/agent-app/       the agentic-coding test's report, spec and both programs
+data/eval/dev-task/      61 held-out input-driven tasks (eval only)
 data/raw/                committed raw inputs from the AIL project (see data/raw/MANIFEST.md)
 data/build/              builder output (git-ignored)
 tools/extract_trials.py  pulls AIL trials out of agentbench result archives
@@ -276,6 +281,9 @@ data/extra/              programs written for training (drills); checked on the 
 tools/preflight.sh       M1: measures each candidate base (tools/preflight/ holds its Python steps)
 tools/build_data.py      M2: the data builder; tools/build_data.sh runs it on the Mac twice and compares
 tools/local_agent.py     M4 (to write)
+tools/eval_loop.py       arm B: quick eval with up to 3 `ail check` rounds; tools/eval_devtask.py: dev-task
+tools/run3_build.py      run 3 families (appfn, appfile, testfn, repair, behave, spec, task)
+tools/agent_app/         the agentic-coding test (paid API, Mac)
 tools/eval_quick.py      M5: quick eval of one arm (tools/eval_quick.sh: ARM=A, A0, C or M; --backend hf on the PC)
 tools/pc/                D14: run.ps1 (Windows entry: WSL2 setup, copy, keep awake) and run.sh (setup, preflight,
                          build, train, eval, export); train.py (LoRA/QLoRA on CUDA), export.py (merge for MLX/GGUF)
