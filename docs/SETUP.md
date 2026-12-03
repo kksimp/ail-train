@@ -61,6 +61,7 @@ tools/preflight.sh        # makes ~/ail-train-work/venv with mlx-lm, records chi
 ```
 
 - Copy models to the internal disk before timing anything; never run from a USB drive.
+- macOS ships bash 3.2 (no `date +%s.%N`, no associative arrays): Mac scripts stay bash 3.2 compatible.
 - Keep at least 10 GB free (Kaleb, 2026-12-01; the scripts still check for 20).
 - No job while the AIL Mac gate runs (`eval_quick.sh` and `import_mlx.sh` check for `mac-gate.sh`), and one heavy job at
   a time.

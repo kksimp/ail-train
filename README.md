@@ -13,7 +13,7 @@ Licence: AGPL-3.0 (`LICENSE`).
 | ~7B, PC run 1 final, 4-bit | **52.4%** | best whole-program model; 56.4% with 3 rounds of `ail check` feedback (PC) |
 | ~7B, PC run 3 final | 50.5% (PC server path) | Mac reference not run yet |
 
-- Error fixing is solved (fixline 100, fix 92 to 98). Autocomplete went from 0 to 51 to 71 (cursor).
+- Error fixing is solved (fixline 100, fix 92 to 98). Autocomplete (cursor) went from 0 to 51 (~1.5B) and 65 (~7B).
 - **Whole programs are the open problem**: `write` is 0 for every model, and the held-out dev-task set is at 4.4% pass@1
   (run 3, up from 1.1%). Large programs: 0 of 15.
 - Work is paused here. Nothing is training. The models and eval files are on the shared drive (see [docs/SETUP.md](docs/SETUP.md)).
