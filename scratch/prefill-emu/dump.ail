@@ -1,0 +1,18 @@
+use std.gpu.msl
+use std.gpu.ptx
+use std.fs
+use std.env
+
+## dump.ail SRC DEFS KERNEL [MMA_MODE] [CC]: the PTX std.gpu.ptx writes for one kernel of an MSL source.
+fn main() ! msl.MslError
+    args := env.args()
+    src := fs.read_text(args[0]) else ""
+    defs := args[1].replace(";", "\n")
+    mode := if args.len() > 3 then args[3].to_int() else 0 else 0
+    cc := if args.len() > 4 then args[4].to_int() else 0 else 0
+    lib := msl.compile("{defs}\n{src}")?.with_mma(mode)
+    k := lib.kernel(args[2])?
+    text := ptx.from_spirv_for(k.words, cc) else e
+        print("ptx error: {e}")
+        return
+    print(text)
