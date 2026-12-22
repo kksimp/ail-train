@@ -10,7 +10,9 @@ case). Reported: compile %, pass@1, pass@k, the fraction of cases passed by comp
 the task, its current program and the check output (the same correction prompt) and answers with a whole program.
 Runtime results are never fed back. Round 0 is the one-shot answer, so one run gives both numbers.
 
-Generation goes through a running llama-server (tools/server_client.py), WORKERS items in flight.
+Generation goes through a running llama-server (tools/server_client.py), WORKERS items in flight, or with
+--backend mlx through mlx-lm on the Mac (eval_quick.py's sampler: temperature only, one item at a time), for the Mac
+reference rows. The prompts are the same on both backends.
 """
 
 import argparse
@@ -27,6 +29,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from eval_quick import ROOT, code_of, read  # noqa: E402
 from eval_loop import check_only, codes, correction_prompt  # noqa: E402
 from server_client import ServerGen  # noqa: E402
+
+
+class MlxGen:
+    """ServerGen's gen() on mlx-lm, with eval_quick.py's generator (same sampler and seeds as the quick eval rows)."""
+
+    def __init__(self, args):
+        from eval_quick import mlx_generator
+        self.base = argparse.Namespace(model=args.model, adapter="", temp=args.temp, max_tokens=args.max_tokens,
+                                       samples=args.samples)
+        self._gen = mlx_generator(self.base)  # loads the model once
+
+    def gen(self, msgs, seed, n):
+        t = time.time()
+        self.base.samples = n  # mlx_generator reads args.samples on each call
+        return self._gen(msgs, seed), 0, [], time.time() - t
 
 
 def load_items(root):
@@ -96,12 +113,18 @@ def main():
     ap.add_argument("--rounds", type=int, default=0)
     ap.add_argument("--server-url", default="http://127.0.0.1:8080")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--backend", default="server", choices=["server", "mlx"],
+                    help="mlx: --model is a converted MLX model, generated on the Mac as eval_quick.py does")
     args = ap.parse_args()
 
     ail = os.path.join(os.path.abspath(args.ail), "ail")
     system = read(os.path.join(ROOT, "tools", "preflight", "short-system.txt")).strip()
     items = load_items(args.data)
-    sg = ServerGen(args.server_url, args.temp, args.max_tokens, args.model)
+    if args.backend == "mlx":
+        sg = MlxGen(args)
+        args.workers = 1  # one model, generated in turn
+    else:
+        sg = ServerGen(args.server_url, args.temp, args.max_tokens, args.model)
     os.makedirs(args.out, exist_ok=True)
     t0 = time.time()
 
